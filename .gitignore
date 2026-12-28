@@ -12,3 +12,5 @@ Gemfile.lock
 mspec/
 .rbnext/
 rubyspec_temp/
+
+*.local.md
