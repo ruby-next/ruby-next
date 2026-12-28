@@ -200,8 +200,8 @@ module RubyNext
             predicate_clause(:respond_to_deconstruct, node)
           end
 
-          def array_size(node, size)
-            predicate_clause(:"array_size_#{size}", node)
+          def array_size(node, operator, size)
+            predicate_clause(:"array_size_#{operator}_#{size}", node)
           end
 
           def array_deconstructed(node)
@@ -332,13 +332,11 @@ module RubyNext
               end
             end
 
-          node.updated(
-            :and,
-            [
-              matchee,
-              pattern
-            ]
-          ).tap do |new_node|
+          # Match even false and nil, and never return a captured value.
+          node.updated(:or, [
+            s(:and, s(:begin, s(:or, matchee, s(:true))), s(:and, pattern, s(:true))),
+            s(:false)
+          ]).tap do |new_node|
             replace(node.loc.expression, inline_blocks(unparse(new_node)))
           end
         end
@@ -352,8 +350,8 @@ module RubyNext
           node.children[1..-1].each.with_index do |clause, i|
             if clause&.type == :in_pattern
               # handle multiline clauses differently
-              if clause.loc.last_line > clause.children[0].loc.last_line + 1
-                height = clause.loc.last_line - clause.children[0].loc.last_line
+              if clause.children[2] && clause.children[2].loc.line > clause.children[0].loc.last_line + 1
+                height = clause.children[2].loc.line - clause.loc.line
                 padding = "\n" * height
                 body_indent = " " * clause.children[2].loc.column
                 replace(
@@ -473,15 +471,18 @@ module RubyNext
         def array_pattern_clause(node, matchee = s(:lvar, locals[:matchee]))
           deconstruct_node(matchee).then do |dnode|
             size_check = nil
-            # if there is no rest or tail, match the size first
-            unless node.type == :array_pattern_with_tail || node.children.any? { |n| n.type == :match_rest }
+            rest = node.children.count { |child| child.type == :match_rest }
+            required = node.children.size - rest
+            # Find patterns check the bounds of each candidate in array_find.
+            if rest < 2 && required > 0
+              operator = (rest == 1 || node.type == :array_pattern_with_tail) ? :>= : :==
               size_check = predicates.array_size(
                 s(:begin,
                   s(:send,
-                    node.children.size.to_ast_node,
-                    :==,
-                    s(:send, s(:lvar, locals[:arr]), :size))),
-                node.children.size
+                    s(:send, s(:lvar, locals[:arr]), :size),
+                    operator,
+                    required.to_ast_node)),
+                operator, required
               )
             end
 
@@ -544,7 +545,7 @@ module RubyNext
           end
         end
 
-        # [*a, 1, 2, *] -> arr.find.with_index { |_, i| (a = arr.take(i)) && arr[i] == 1 && arr[i + 1] == 2 }
+        # [*a, 1, 2, *] -> (0..(arr.size - 2)).any? { |i| ... }
         def array_find(head, *nodes, tail)
           index = s(:lvar, :__i__)
 
@@ -594,15 +595,10 @@ module RubyNext
                 tail_match))
           end
 
+          last_index = s(:send, s(:lvar, locals[:arr]), :size) - nodes.size
           s(:block,
-            s(:send,
-              s(:send,
-                s(:lvar, locals[:arr]),
-                :find),
-              :with_index),
-            s(:args,
-              s(:arg, :_),
-              s(:arg, :__i__)),
+            s(:send, s(:begin, s(:irange, 0.to_ast_node, last_index)), :any?),
+            s(:args, s(:arg, :__i__)),
             pattern)
         end
 
@@ -988,13 +984,9 @@ module RubyNext
         def with_guard(node, guard)
           return node unless guard
 
-          s(:begin,
-            s(:and,
-              node,
-              guard.children[0])).then do |expr|
-            next expr unless guard.type == :unless_guard
-            s(:send, expr, :!)
-          end
+          condition = guard.children[0]
+          condition = s(:send, s(:begin, condition), :!) if guard.type == :unless_guard
+          s(:begin, s(:and, node, condition))
         end
 
         def with_declared_locals
@@ -1003,7 +995,7 @@ module RubyNext
 
           return node if lvars.empty?
 
-          # We need to declare match lvars outside of the outer `find` block,
+          # We need to declare match lvars outside of the outer `any?` block,
           # so we do that for that whole pattern
           locals_declare = s(:begin, s(:masgn,
             s(:mlhs, *lvars.uniq.map { s(:lvasgn, _1) }),
@@ -1074,7 +1066,7 @@ module RubyNext
         # Unparser generates `do .. end` or `{ ... }` multiline blocks, we want to
         # have single-line blocks with `{ ... }`.
         def inline_blocks(source)
-          source.gsub(/(?:do|{) \|_, __i__\|\n\s*([^\n]+)\n\s*(?:end|})/, '{ |_, __i__| \1 }')
+          source.gsub(/(?:do|{) \|__i__,?\|\n\s*([^\n]+)\n\s*(?:end|})/, '{ |__i__| \1 }')
         end
 
         # Value could be omitted for mass assignment

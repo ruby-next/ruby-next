@@ -1,9 +1,46 @@
 require_relative '../test_unit_to_mspec'
 
 using TestUnitToMspec
+using RubyNext
 
 # These tests are not copied from ruby/ruby
 describe "custom tests for pattern mathing" do
+  def rewritten(source)
+    eval(RubyNext::Language::Rewriters::PatternMatching.transform(source).dup, binding)
+  end
+
+  it "requires all positions around a rest or before a trailing comma" do
+    rewritten("[] in [head, *tail]").should == false
+    rewritten("[] in [head,]").should == false
+    rewritten("[nil] in [first, *rest, last]").should == false
+    rewritten("[nil] in [*rest, last]").should == true
+    rewritten("[] in [*rest]").should == true
+  end
+
+  it "distinguishes exact and minimum sizes across clauses" do
+    rewritten("case [1, 2]; in [x]; :exact; in [x, *xs]; xs; end").should == [2]
+  end
+
+  it "only evaluates an unless guard after a match" do
+    rewritten("case 1; in 2 unless raise; :wrong; in x unless x == 2; x; end").should == 1
+  end
+
+  it "returns a boolean for in and evaluates the subject once" do
+    rewritten("false in false").should == true
+    rewritten("nil in nil").should == true
+    rewritten("a = [[42]]; [(a.shift in [x, *xs]), x, xs]").should == [true, 42, []]
+  end
+
+  it "searches only complete windows and can find false" do
+    rewritten("[0, 1] in [*, 1, x, *]").should == false
+    rewritten("[false] in [*, x, *]").should == true
+  end
+
+  it "keeps the line numbers of a multiline find pattern body" do
+    next skip if RubyNext::Language.ast?
+    rewritten("case [1]\nin [*, 1, *]\n  x = 1\n  __LINE__\nend").should == 4
+  end
+
   it "array pattern multiple clauses" do
     # multiple clauses with arrays
     assert_block do
