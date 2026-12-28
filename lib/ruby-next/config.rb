@@ -11,10 +11,10 @@ module RubyNext
   LAST_MINOR_VERSIONS = {
     2 => 8, # 2.8 is required for backward compatibility: some gems already uses it
     3 => 4,
-    4 => 0
+    4 => 1
   }.freeze
 
-  LATEST_VERSION = [4, 0].freeze
+  LATEST_VERSION = [4, 1].freeze
 
   # A virtual version number used for proposed features
   NEXT_VERSION = "1995.next.0"
@@ -52,7 +52,7 @@ module RubyNext
 
       major, minor = Gem::Version.new(version).segments.map(&:to_i)
 
-      return Gem::Version.new(NEXT_VERSION) if major >= LATEST_VERSION.first && minor >= LATEST_VERSION.last
+      return Gem::Version.new(NEXT_VERSION) if ([major, minor] <=> LATEST_VERSION) >= 0
 
       nxt =
         if LAST_MINOR_VERSIONS[major] == minor
