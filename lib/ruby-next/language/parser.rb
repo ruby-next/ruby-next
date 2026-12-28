@@ -90,6 +90,15 @@ module RubyNext
         ::Parser::RubyNext
       elsif defined?(::Prism::Translation::Parser)
         Class.new(::Prism::Translation::Parser) do
+          private
+
+          # Prism checks result.success? after reporting diagnostics. Ignored
+          # errors must also leave the AST available to subsequent rewriters.
+          def unwrap(result, offset_cache)
+            result.errors.select! { |error| valid_error?(error) }
+            super
+          end
+
           # Use this callback to ignore some parse-level errors, such as parsing numbered parameters
           # when transpiling for older Ruby versions
           def valid_error?(error)
