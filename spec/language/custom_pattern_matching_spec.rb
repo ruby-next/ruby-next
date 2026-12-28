@@ -6,7 +6,7 @@ using RubyNext
 # These tests are not copied from ruby/ruby
 describe "custom tests for pattern mathing" do
   def rewritten(source)
-    eval(RubyNext::Language::Rewriters::PatternMatching.transform(source).dup, binding)
+    eval(RubyNext::Language::Rewriters::PatternMatching.transform(source).dup, binding, "(eval)", 1)
   end
 
   it "requires all positions around a rest or before a trailing comma" do

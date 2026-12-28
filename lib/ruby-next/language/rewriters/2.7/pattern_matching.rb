@@ -598,7 +598,7 @@ module RubyNext
           last_index = s(:send, s(:lvar, locals[:arr]), :size) - nodes.size
           s(:block,
             s(:send, s(:begin, s(:irange, 0.to_ast_node, last_index)), :any?),
-            s(:args, s(:arg, :__i__)),
+            s(:args, s(:procarg0, s(:arg, :__i__))),
             pattern)
         end
 
@@ -1066,7 +1066,7 @@ module RubyNext
         # Unparser generates `do .. end` or `{ ... }` multiline blocks, we want to
         # have single-line blocks with `{ ... }`.
         def inline_blocks(source)
-          source.gsub(/(?:do|{) \|__i__,?\|\n\s*([^\n]+)\n\s*(?:end|})/, '{ |__i__| \1 }')
+          source.gsub(/(?:do|{) \|__i__\|\n\s*([^\n]+)\n\s*(?:end|})/, '{ |__i__| \1 }')
         end
 
         # Value could be omitted for mass assignment

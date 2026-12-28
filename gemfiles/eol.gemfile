@@ -19,7 +19,7 @@ end
 
 if RUBY_VERSION >= "2.3.0"
   gem "bootsnap", "< 1.11.0", platform: :mri
-  gem "msgpack", "< 1.4.2"
+  gem "msgpack", "< 1.4.2" if RUBY_VERSION < "2.7.0"
 end
 
 # Unparser >= 0.5.0 doesn't support Ruby <2.4
