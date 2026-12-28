@@ -2,6 +2,8 @@
 
 ## master
 
+- Fix RuboCop integration with `rubocop-ast` 1.54. ([@vikashagarwal][])
+
 ## 1.2.1 (2026-07-22)
 
 - Fix RuboCop integration (enforce `:parser_whitequark` mode when using `next` version). ([@palkan][])
@@ -435,3 +437,4 @@ p a #=> 1
 [@prog-supdex]: https://github.com/prog-supdex
 [@saturnflyer]: https://github.com/saturnflyer
 [@viralpraxis]: https://github.com/viralpraxis
+[@vikashagarwal]: https://github.com/vikashagarwal

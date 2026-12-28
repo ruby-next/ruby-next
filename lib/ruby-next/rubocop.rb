@@ -51,7 +51,9 @@ module RuboCop
         require "parser/rubynext"
         Parser::RubyNext
       end
+    end
 
+    module DefaultParserEngineExt
       def default_parser_engine(version)
         return super unless version == RUBY_NEXT_VERSION
 
@@ -60,6 +62,9 @@ module RuboCop
     end
 
     prepend ParserClassExt
+    prepend DefaultParserEngineExt
+    # default_parser_engine is a class method since rubocop-ast 1.54
+    singleton_class.prepend DefaultParserEngineExt
   end
 end
 

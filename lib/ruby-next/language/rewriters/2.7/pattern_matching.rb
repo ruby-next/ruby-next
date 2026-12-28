@@ -189,7 +189,6 @@ module RubyNext
             node
           end
         end
-        # rubocop:enable Style/MethodMissingSuper
         # rubocop:enable Style/MissingRespondToMissing
 
         class CaseIn < Base
