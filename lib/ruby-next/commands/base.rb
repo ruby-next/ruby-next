@@ -6,15 +6,16 @@ module RubyNext
   module Commands
     class Base
       class << self
-        def run(args)
-          new(args).run
+        def run(args, rc_args = [])
+          new(args, rc_args).run
         end
       end
 
       attr_reader :dry_run
       alias dry_run? dry_run
 
-      def initialize(args)
+      def initialize(args, rc_args = [])
+        @rc_args = rc_args
         parse! args
       end
 
@@ -34,6 +35,14 @@ module RubyNext
         else
           $stdout.puts msg
         end
+      end
+
+      def parse_options!(parser, args)
+        parser.parse!(@rc_args)
+        raise ArgumentError, "Specify --output on the command line instead of .rbnextrc" if out_path
+        raise ArgumentError, "Positional arguments are not allowed in .rbnextrc" unless @rc_args.empty?
+
+        parser.parse!(args)
       end
 
       def base_parser

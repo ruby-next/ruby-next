@@ -2,6 +2,10 @@
 
 ## master
 
+## 1.3.1 (2026-12-29)
+
+- Fix loading .rbnextrc: use YAML.safe_load, ignore some flags (`-o`).
+
 ## 1.3.0 (2026-12-29)
 
 - Added Ruby 4.1 APIs and `&nil` syntax.

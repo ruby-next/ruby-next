@@ -24,10 +24,9 @@ module RubyNext
       def parse!(args)
         print_help = false
         @min_version = MIN_SUPPORTED_VERSION
-        @original_command = "ruby-next core_ext #{args.join(" ")}"
+        @original_command = "ruby-next core_ext #{(@rc_args + args).join(" ")}"
         @names = []
         @list = false
-        @out_path = File.join(Dir.pwd, "core_ext.rb")
 
         optparser = base_parser do |opts|
           opts.banner = "Usage: ruby-next core_ext [options]"
@@ -53,7 +52,8 @@ module RubyNext
           end
         end
 
-        optparser.parse!(args)
+        parse_options!(optparser, args)
+        @out_path ||= File.join(Dir.pwd, "core_ext.rb")
 
         if print_help
           $stdout.puts optparser.help
