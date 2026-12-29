@@ -8,6 +8,9 @@ if defined?(Warning) && Warning.respond_to?(:[]=)
 end
 
 begin
+  # On Ruby 2.7, including Kernel in Pry::BasicObject invalidates existing
+  # Kernel#eval refinements. Load Pry before defining them.
+  require "pry" if RUBY_VERSION.start_with?("2.7.")
   require "pry-byebug"
 rescue LoadError, NameError
 end
