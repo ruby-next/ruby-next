@@ -50,6 +50,14 @@ describe "ruby-next core_ext" do
     end
   end
 
+  it "loads Ruby 4.1 extensions without requiring Ruby Next" do
+    run_ruby_next("core_ext --min-version 4.0 -o #{@out_path}") do
+      run_ruby("-r #{@out_path} -e 'p [ENV.fetch_values, [1, 1].index(1, offset: 1)]'") do |_status, output, _err|
+        output.strip.should == "[[], 1]"
+      end
+    end
+  end
+
   it "--min-version 2.6" do
     run_ruby_next("core_ext --min-version 2.6 -o #{@out_path}") do |_status, _output, err|
       File.exist?(@out_path).should equal true

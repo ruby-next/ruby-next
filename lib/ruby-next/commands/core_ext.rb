@@ -96,38 +96,26 @@ module RubyNext
 
         grouped_patches.each do |mod, patches|
           singleton = mod.singleton_class?
-          extend_name = singleton ? patches.first.singleton.name : mod.name
-          prepend_name = singleton ? "#{patches.first.singleton.name}.singleton_class" : mod.name
+          extend_name = singleton ? patches.first.singleton.to_s : mod.name
+          prepend_name = singleton ? "#{extend_name}.singleton_class" : mod.name
 
           prepended, extended = patches.partition(&:prepend?)
 
-          prepended.map do |patch|
-            name = "RubyNext::Core::#{patch.name}"
-
+          prepended.each do |patch|
             buffer << <<~RUBY
-              module #{name}
+              #{prepend_name}.prepend(Module.new do
               #{indent_and_trim(patch.body)}
-              end
-
-              #{prepend_name}.prepend #{name}
+              end)
             RUBY
-
-            name
           end
 
+          next if extended.empty?
           class_or_module = mod.is_a?(Class) ? "class" : "module"
-
-          buffer << "#{class_or_module} #{extend_name}"
-
-          buffer << "  class << self" if singleton
-
-          indent_size = singleton ? 4 : 2
+          buffer << (singleton ? "class << #{extend_name}" : "#{class_or_module} #{extend_name}")
 
           buffer << extended.map do |patch|
-            indent_and_trim(patch.body, indent_size)
+            indent_and_trim(patch.body)
           end.join("\n\n")
-
-          buffer << "  end" if singleton
 
           buffer << "end\n"
         end

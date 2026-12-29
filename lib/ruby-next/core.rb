@@ -59,7 +59,7 @@ module RubyNext
       private
 
       def build_module_name
-        mod_name = singleton? ? singleton.name : mod.name
+        mod_name = singleton? ? singleton.to_s : mod.name
         camelized_method_name = method_name.to_s.split("_").map(&:capitalize).join
 
         "#{mod_name}#{camelized_method_name}".gsub(/\W/, "")
@@ -161,6 +161,11 @@ require "ruby-next/core/enumerator/produce"
 
 require "ruby-next/core/array/difference_union_intersection"
 require "ruby-next/core/array/rfind"
+require "ruby-next/core/array/search"
+
+require "ruby-next/core/env/fetch_values"
+require "ruby-next/core/matchdata/integer_at"
+require "ruby-next/core/module/autoload_relative"
 
 require "ruby-next/core/hash/merge"
 

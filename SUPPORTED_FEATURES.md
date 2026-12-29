@@ -58,6 +58,18 @@ The possible translation depends on the _end_ type which could hardly be inferre
 
 ## Core APIs
 
+### 4.1
+
+- `Array#index`, `#find_index`, and `#rindex` with `offset:` ([#17056](https://bugs.ruby-lang.org/issues/17056))
+
+- `ENV.fetch_values` ([#21781](https://bugs.ruby-lang.org/issues/21781))
+
+- `MatchData#integer_at` with an optional base ([#21932](https://bugs.ruby-lang.org/issues/21932))
+
+- `Kernel#autoload_relative`, `Kernel.autoload_relative`, and `Module#autoload_relative` ([#15330](https://bugs.ruby-lang.org/issues/15330))
+
+**NOTE:** The `Kernel#autoload_relative` polyfill registers constants on the receiver's class. In inherited methods and mixins, this can differ from Ruby's lexical scope. Call `autoload_relative` on the intended class or module explicitly to avoid ambiguity.
+
 ### 4.0
 
 - `Array#rfind` ([#21678](https://bugs.ruby-lang.org/issues/21678))

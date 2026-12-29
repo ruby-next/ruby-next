@@ -709,8 +709,8 @@ See also the [development guide](./DEVELOPMENT.md).
 The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
 
 [features]: ./SUPPORTED_FEATURES.md
-[features_core]: ./SUPPORTED_FEATURES.md#Core
-[features_syntax]: ./SUPPORTED_FEATURES.md#Syntax
+[features_core]: ./SUPPORTED_FEATURES.md#core-apis
+[features_syntax]: ./SUPPORTED_FEATURES.md#language
 [mruby]: https://mruby.org
 [JRuby]: https://www.jruby.org
 [TruffleRuby]: https://github.com/oracle/truffleruby

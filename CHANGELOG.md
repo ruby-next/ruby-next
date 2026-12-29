@@ -2,6 +2,8 @@
 
 ## master
 
+- Added Ruby 4.1 APIs
+
 - Fix RuboCop integration with `rubocop-ast` 1.54. ([@vikashagarwal][])
 
 ## 1.2.1 (2026-07-22)
