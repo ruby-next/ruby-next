@@ -64,13 +64,25 @@ module RubyNext
       Gem::Version.new(nxt)
     end
 
-    # Load transpile settings from the RC file (nextify command flags)
-    def load_from_rc(path = ".rbnextrc")
-      return unless File.exist?(path)
+    def rc_args(command, path = ".rbnextrc")
+      return [] unless File.file?(path)
 
       require "yaml"
 
-      args = YAML.load_file(path)&.fetch("nextify", "")&.lines&.flat_map { |line| line.chomp.split(/\s+/) }
+      config = YAML.safe_load(File.read(path, mode: "r:bom|utf-8"))
+      return [] if config.nil?
+      raise ArgumentError, "Expected a mapping in #{path}" unless config.is_a?(Hash)
+
+      options = config[command]
+      return [] if options.nil?
+      raise ArgumentError, "Expected a string for #{command} in #{path}" unless options.is_a?(String)
+
+      options.split
+    end
+
+    # Load transpile settings from the RC file (nextify command flags)
+    def load_from_rc(path = ".rbnextrc")
+      args = rc_args("nextify", path)
 
       ENV["RUBY_NEXT_EDGE"] ||= "true" if args.delete("--edge")
       ENV["RUBY_NEXT_PROPOSED"] ||= "true" if args.delete("--proposed")

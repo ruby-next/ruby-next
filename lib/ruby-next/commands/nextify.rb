@@ -133,7 +133,7 @@ module RubyNext
           end
         end
 
-        optparser.parse!(args)
+        parse_options!(optparser, args)
 
         @lib_path = args[0]
 
@@ -260,8 +260,8 @@ module RubyNext
       end
 
       def remove_rbnext!
-        return if CLI.dry_run? || stdout?
-
+        return if CLI.dry_run? || overwrite? || out_path
+        raise ArgumentError, "Refusing to write through symlink: #{next_dir_path}" if File.symlink?(next_dir_path)
         return unless File.directory?(next_dir_path)
 
         log "Remove old files: #{next_dir_path}"
