@@ -6,9 +6,11 @@ autoload_relative = lambda do |target|
 def autoload_relative(name, file)
   file = File.path(file)
   location = caller_locations(1, 1).first
-  base = location.absolute_path
-  base ||= location.path unless location.path.start_with?("(", "<", "-")
-  raise LoadError, "cannot infer basepath (autoload_relative called without file context)" unless base
+  # JRuby also returns synthetic eval paths from absolute_path.
+  base = location.absolute_path || location.path
+  if !base || base.start_with?("(", "<", "-")
+    raise LoadError, "cannot infer basepath (autoload_relative called without file context)"
+  end
 
   #{target}.autoload(name, File.absolute_path(file, File.dirname(base)))
 end

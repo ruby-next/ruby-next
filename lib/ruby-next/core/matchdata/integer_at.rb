@@ -7,7 +7,8 @@ def integer_at(index, base = 10)
     raise IndexError, "undefined group name reference: #{index}"
   end
 
-  capture = self[index]
+  # Some runtimes return the full match for self[-size].
+  capture = self[index] unless Integer === index && index <= -size
   unless Integer === base
     raise TypeError, "no implicit conversion into Integer" unless base.respond_to?(:to_int)
     base = base.to_int

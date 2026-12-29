@@ -21,6 +21,6 @@ describe "Module#autoload_relative" do
   end
 
   it "requires file context" do
-    -> { Module.new.module_eval('autoload_relative :Other, "other"') }.should raise_error(LoadError)
+    -> { Kernel.eval('Module.new.autoload_relative :Other, "other"') }.should raise_error(LoadError)
   end
 end
