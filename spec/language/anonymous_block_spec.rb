@@ -3,6 +3,40 @@ require_relative 'fixtures/kwarg'
 
 using RubyNext::Language::Eval
 
+describe "Block rejection with &nil" do
+  begin
+    RubyNext::Language.parse("def f(&nil); end")
+  rescue SyntaxError
+    next
+  end
+
+  it "accepts calls without a block" do
+    eval "def no_block(x, &nil); x; end"
+
+    no_block(42).should == 42
+    no_block(42, &nil).should == 42
+  end
+
+  it "raises ArgumentError when given a block" do
+    eval "def no_block(&nil); end"
+
+    -> { no_block {} }.should raise_error(ArgumentError, "no block accepted")
+  end
+
+  it "rejects a block before entering the method's rescue clause" do
+    eval <<-RUBY
+      def with_rescue(&nil)
+        raise ArgumentError
+      rescue ArgumentError
+        :rescued
+      end
+    RUBY
+
+    with_rescue.should == :rescued
+    -> { with_rescue {} }.should raise_error(ArgumentError, "no block accepted")
+  end
+end
+
 describe "Anonymous block forwarding" do
   ruby_version_is "3.1" do
     it "forwards blocks to other functions that formally declare anonymous blocks" do

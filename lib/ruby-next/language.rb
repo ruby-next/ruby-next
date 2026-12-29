@@ -219,6 +219,9 @@ module RubyNext
     require "ruby-next/language/rewriters/base"
     require "ruby-next/language/rewriters/text"
 
+    require "ruby-next/language/rewriters/4.1/no_block"
+    rewriters << Rewriters::NoBlock
+
     require "ruby-next/language/rewriters/2.1/numeric_literals"
     rewriters << Rewriters::NumericLiterals
 

@@ -8,6 +8,10 @@
 
 - Binding instance, class, global variables in pattern matching (`42 => @v`) ([#18408](https://bugs.ruby-lang.org/issues/18408)) (**REJECTED**, [see comment](https://bugs.ruby-lang.org/issues/18408#note-19)).
 
+### 4.1
+
+- Explicit block rejection (`def foo(&nil)`) ([#19979](https://bugs.ruby-lang.org/issues/19979)).
+
 ### 3.4
 
 - Implicit `it` block parameter ([#19890](https://bugs.ruby-lang.org/issues/18980)).

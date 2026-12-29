@@ -2,7 +2,7 @@
 
 ## master
 
-- Added Ruby 4.1 APIs
+- Added Ruby 4.1 APIs and `&nil` syntax.
 
 - Fix RuboCop integration with `rubocop-ast` 1.54. ([@vikashagarwal][])
 
