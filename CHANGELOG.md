@@ -2,6 +2,8 @@
 
 ## master
 
+## 1.3.0 (2026-12-29)
+
 - Added Ruby 4.1 APIs and `&nil` syntax.
 
 - Fix RuboCop integration with `rubocop-ast` 1.54. ([@vikashagarwal][])
